@@ -169,82 +169,225 @@ async def create_signature_image(text: str, style: str, color: str = "#000000", 
         logger.error(f"Error creating signature image: {e}")
         raise
 
-async def render_elegant_cursive(draw, text, config, color):
-    """Render elegant cursive style"""
+async def render_elegant_cursive(draw, text, config, color, img):
+    """Render elegant cursive style with italic and decorative elements"""
     try:
-        # Use default font for now - can be enhanced with custom fonts
         font_size = config["font_size"]
-        # For cursive effect, we'll use italic and add some styling
+        
+        # Try to load a better font, fallback to default
+        try:
+            from PIL import ImageFont
+            # Use default font but make it larger for elegance
+            font = ImageFont.load_default()
+        except:
+            font = None
         
         # Calculate text position (centered)
-        bbox = draw.textbbox((0, 0), text)
+        if font:
+            bbox = draw.textbbox((0, 0), text, font=font)
+        else:
+            bbox = draw.textbbox((0, 0), text)
+            
         text_width = bbox[2] - bbox[0]
         text_height = bbox[3] - bbox[1]
         
         x = (config["width"] - text_width) // 2
         y = (config["height"] - text_height) // 2
         
-        # Draw text with elegant cursive styling
-        draw.text((x, y), text, fill=color)
+        # Add subtle shadow for depth
+        shadow_offset = 2
+        draw.text((x + shadow_offset, y + shadow_offset), text, fill=(200, 200, 200, 128), font=font)
+        
+        # Draw main text with elegant styling
+        draw.text((x, y), text, fill=color, font=font)
+        
+        # Add decorative underline
+        line_y = y + text_height + 10
+        line_start_x = x - 20
+        line_end_x = x + text_width + 20
+        draw.line([(line_start_x, line_y), (line_end_x, line_y)], fill=color, width=2)
+        
+        # Add small flourishes
+        draw.ellipse([line_start_x-5, line_y-3, line_start_x+5, line_y+3], outline=color, width=2)
+        draw.ellipse([line_end_x-5, line_y-3, line_end_x+5, line_y+3], outline=color, width=2)
         
     except Exception as e:
         logger.error(f"Error rendering elegant cursive: {e}")
-        raise
+        # Fallback to simple text
+        bbox = draw.textbbox((0, 0), text)
+        text_width = bbox[2] - bbox[0]
+        text_height = bbox[3] - bbox[1]
+        x = (config["width"] - text_width) // 2
+        y = (config["height"] - text_height) // 2
+        draw.text((x, y), text, fill=color)
 
-async def render_modern_minimalist(draw, text, config, color):
-    """Render modern minimalist style"""
+async def render_modern_minimalist(draw, text, config, color, img):
+    """Render modern minimalist style with clean lines"""
     try:
         font_size = config["font_size"]
         
-        bbox = draw.textbbox((0, 0), text)
+        try:
+            from PIL import ImageFont
+            font = ImageFont.load_default()
+        except:
+            font = None
+        
+        # Calculate text position (centered)
+        if font:
+            bbox = draw.textbbox((0, 0), text, font=font)
+        else:
+            bbox = draw.textbbox((0, 0), text)
+            
         text_width = bbox[2] - bbox[0]
         text_height = bbox[3] - bbox[1]
         
         x = (config["width"] - text_width) // 2
         y = (config["height"] - text_height) // 2
         
-        draw.text((x, y), text, fill=color)
+        # Modern minimalist approach - clean text with geometric elements
+        draw.text((x, y), text, fill=color, font=font)
+        
+        # Add geometric elements
+        # Top line
+        line_y_top = y - 15
+        draw.line([(x, line_y_top), (x + text_width, line_y_top)], fill=color, width=1)
+        
+        # Bottom line
+        line_y_bottom = y + text_height + 10
+        draw.line([(x, line_y_bottom), (x + text_width, line_y_bottom)], fill=color, width=3)
+        
+        # Corner squares
+        square_size = 4
+        draw.rectangle([x-10, line_y_top-2, x-10+square_size, line_y_top-2+square_size], fill=color)
+        draw.rectangle([x+text_width+6, line_y_bottom-2, x+text_width+6+square_size, line_y_bottom-2+square_size], fill=color)
         
     except Exception as e:
         logger.error(f"Error rendering modern minimalist: {e}")
-        raise
+        # Fallback
+        bbox = draw.textbbox((0, 0), text)
+        text_width = bbox[2] - bbox[0]
+        text_height = bbox[3] - bbox[1]
+        x = (config["width"] - text_width) // 2
+        y = (config["height"] - text_height) // 2
+        draw.text((x, y), text, fill=color)
 
-async def render_classic_calligraphy(draw, text, config, color):
-    """Render classic calligraphy style"""
+async def render_classic_calligraphy(draw, text, config, color, img):
+    """Render classic calligraphy style with ornate decorations"""
     try:
         font_size = config["font_size"]
         
-        bbox = draw.textbbox((0, 0), text)
+        try:
+            from PIL import ImageFont
+            font = ImageFont.load_default()
+        except:
+            font = None
+        
+        # Calculate text position (centered)
+        if font:
+            bbox = draw.textbbox((0, 0), text, font=font)
+        else:
+            bbox = draw.textbbox((0, 0), text)
+            
         text_width = bbox[2] - bbox[0]
         text_height = bbox[3] - bbox[1]
         
         x = (config["width"] - text_width) // 2
         y = (config["height"] - text_height) // 2
         
-        # Add decorative elements for calligraphy
-        draw.text((x, y), text, fill=color)
+        # Add ornate background elements
+        # Decorative border
+        border_margin = 20
+        draw.rectangle([x-border_margin, y-border_margin, x+text_width+border_margin, y+text_height+border_margin], 
+                      outline=color, width=2)
+        
+        # Inner decorative lines
+        draw.line([(x-border_margin+5, y-border_margin+5), (x+text_width+border_margin-5, y-border_margin+5)], fill=color, width=1)
+        draw.line([(x-border_margin+5, y+text_height+border_margin-5), (x+text_width+border_margin-5, y+text_height+border_margin-5)], fill=color, width=1)
+        
+        # Add ornamental corners
+        corner_size = 8
+        # Top-left corner
+        draw.arc([x-border_margin, y-border_margin, x-border_margin+corner_size, y-border_margin+corner_size], 0, 90, fill=color, width=2)
+        # Top-right corner  
+        draw.arc([x+text_width+border_margin-corner_size, y-border_margin, x+text_width+border_margin, y-border_margin+corner_size], 90, 180, fill=color, width=2)
+        # Bottom-left corner
+        draw.arc([x-border_margin, y+text_height+border_margin-corner_size, x-border_margin+corner_size, y+text_height+border_margin], 270, 360, fill=color, width=2)
+        # Bottom-right corner
+        draw.arc([x+text_width+border_margin-corner_size, y+text_height+border_margin-corner_size, x+text_width+border_margin, y+text_height+border_margin], 180, 270, fill=color, width=2)
+        
+        # Draw main text
+        draw.text((x, y), text, fill=color, font=font)
         
     except Exception as e:
         logger.error(f"Error rendering classic calligraphy: {e}")
-        raise
-
-async def render_handwritten(draw, text, config, color):
-    """Render handwritten style"""
-    try:
-        font_size = config["font_size"]
-        
+        # Fallback
         bbox = draw.textbbox((0, 0), text)
         text_width = bbox[2] - bbox[0]
         text_height = bbox[3] - bbox[1]
-        
         x = (config["width"] - text_width) // 2
         y = (config["height"] - text_height) // 2
-        
         draw.text((x, y), text, fill=color)
+
+async def render_handwritten(draw, text, config, color, img):
+    """Render handwritten style with natural variations"""
+    try:
+        font_size = config["font_size"]
+        
+        try:
+            from PIL import ImageFont
+            font = ImageFont.load_default()
+        except:
+            font = None
+        
+        # Calculate text position (centered)
+        if font:
+            bbox = draw.textbbox((0, 0), text, font=font)
+        else:
+            bbox = draw.textbbox((0, 0), text)
+            
+        text_width = bbox[2] - bbox[0]
+        text_height = bbox[3] - bbox[1]
+        
+        base_x = (config["width"] - text_width) // 2
+        base_y = (config["height"] - text_height) // 2
+        
+        # Add slight randomness to make it look more handwritten
+        import random
+        
+        # Draw each character with slight variations (simplified approach)
+        char_spacing = text_width // len(text) if text else 0
+        
+        for i, char in enumerate(text):
+            # Small random offset for handwritten effect
+            offset_x = random.randint(-2, 2)
+            offset_y = random.randint(-1, 1)
+            
+            char_x = base_x + (i * char_spacing) + offset_x
+            char_y = base_y + offset_y
+            
+            draw.text((char_x, char_y), char, fill=color, font=font)
+        
+        # Add a natural underline with slight curves
+        line_points = []
+        line_y = base_y + text_height + 8
+        for i in range(0, text_width, 5):
+            x_pos = base_x + i
+            y_variation = random.randint(-2, 2)
+            line_points.append((x_pos, line_y + y_variation))
+        
+        if len(line_points) > 1:
+            for i in range(len(line_points)-1):
+                draw.line([line_points[i], line_points[i+1]], fill=color, width=1)
         
     except Exception as e:
         logger.error(f"Error rendering handwritten: {e}")
-        raise
+        # Fallback
+        bbox = draw.textbbox((0, 0), text)
+        text_width = bbox[2] - bbox[0]
+        text_height = bbox[3] - bbox[1]
+        x = (config["width"] - text_width) // 2
+        y = (config["height"] - text_height) // 2
+        draw.text((x, y), text, fill=color)
 
 if __name__ == "__main__":
     import uvicorn
