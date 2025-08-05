@@ -38,6 +38,20 @@ class SignatureRequest(BaseModel):
     style: str
     color: Optional[str] = "#000000"
     size: Optional[str] = "medium"
+    
+    # Add validation
+    @validator('first_name', 'last_name')
+    def names_must_not_be_empty(cls, v):
+        if not v or not v.strip():
+            raise ValueError('First name and last name are required')
+        return v.strip()
+    
+    @validator('style')
+    def style_must_be_valid(cls, v):
+        valid_styles = ['elegant_cursive', 'modern_minimalist', 'classic_calligraphy', 'handwritten']
+        if v not in valid_styles:
+            raise ValueError(f'Style must be one of: {", ".join(valid_styles)}')
+        return v
 
 class SignatureStyle(BaseModel):
     id: str
