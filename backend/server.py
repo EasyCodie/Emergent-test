@@ -136,26 +136,26 @@ async def create_signature_image(text: str, style: str, color: str = "#000000", 
     try:
         # Size configurations
         size_config = {
-            "small": {"width": 400, "height": 150, "font_size": 32},
-            "medium": {"width": 600, "height": 200, "font_size": 48}, 
-            "large": {"width": 800, "height": 250, "font_size": 64}
+            "small": {"width": 500, "height": 180, "font_size": 36},
+            "medium": {"width": 700, "height": 220, "font_size": 52}, 
+            "large": {"width": 900, "height": 280, "font_size": 68}
         }
         
         config = size_config.get(size, size_config["medium"])
         
-        # Create image
-        img = Image.new('RGBA', (config["width"], config["height"]), (255, 255, 255, 0))
+        # Create image with white background
+        img = Image.new('RGBA', (config["width"], config["height"]), (255, 255, 255, 255))
         draw = ImageDraw.Draw(img)
         
         # Apply style-specific rendering
         if style == "elegant_cursive":
-            await render_elegant_cursive(draw, text, config, color)
+            await render_elegant_cursive(draw, text, config, color, img)
         elif style == "modern_minimalist":
-            await render_modern_minimalist(draw, text, config, color)
+            await render_modern_minimalist(draw, text, config, color, img)
         elif style == "classic_calligraphy":
-            await render_classic_calligraphy(draw, text, config, color)
+            await render_classic_calligraphy(draw, text, config, color, img)
         else:  # handwritten
-            await render_handwritten(draw, text, config, color)
+            await render_handwritten(draw, text, config, color, img)
         
         # Convert to base64
         buffer = io.BytesIO()
