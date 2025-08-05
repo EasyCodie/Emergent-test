@@ -131,6 +131,177 @@ async def generate_signature(request: SignatureRequest):
         logger.error(f"Error generating signature: {e}")
         raise HTTPException(status_code=500, detail=f"Failed to generate signature: {str(e)}")
 
+@app.post("/api/export-signature/{format}")
+async def export_signature(format: str, request: SignatureRequest):
+    """Export signature in different formats (png, jpeg, svg)"""
+    try:
+        logger.info(f"Exporting signature in {format} format")
+        
+        # Create signature text
+        signature_text = f"{request.first_name} {request.last_name}"
+        if request.custom_text:
+            signature_text += f" {request.custom_text}"
+        
+        if format.lower() not in ['png', 'jpeg', 'svg']:
+            raise HTTPException(status_code=400, detail="Unsupported format. Use png, jpeg, or svg")
+        
+        if format.lower() == 'svg':
+            # Generate SVG signature
+            svg_content = await create_signature_svg(
+                text=signature_text,
+                style=request.style,
+                color=request.color,
+                size=request.size
+            )
+            
+            return StreamingResponse(
+                io.BytesIO(svg_content.encode()),
+                media_type="image/svg+xml",
+                headers={"Content-Disposition": f"attachment; filename=signature_{request.first_name}_{request.last_name}.svg"}
+            )
+        else:
+            # Generate PNG/JPEG signature
+            signature_data = await create_signature_image(
+                text=signature_text,
+                style=request.style,
+                color=request.color,
+                size=request.size
+            )
+            
+            # Convert base64 to bytes
+            image_bytes = base64.b64decode(signature_data)
+            
+            if format.lower() == 'jpeg':
+                # Convert PNG to JPEG
+                img = Image.open(io.BytesIO(image_bytes))
+                # Create white background for JPEG (no transparency)
+                jpeg_img = Image.new('RGB', img.size, (255, 255, 255))
+                if img.mode == 'RGBA':
+                    jpeg_img.paste(img, mask=img.split()[-1])  # Use alpha channel as mask
+                else:
+                    jpeg_img.paste(img)
+                
+                buffer = io.BytesIO()
+                jpeg_img.save(buffer, format='JPEG', quality=95)
+                buffer.seek(0)
+                image_bytes = buffer.getvalue()
+                media_type = "image/jpeg"
+            else:
+                media_type = "image/png"
+            
+            return StreamingResponse(
+                io.BytesIO(image_bytes),
+                media_type=media_type,
+                headers={"Content-Disposition": f"attachment; filename=signature_{request.first_name}_{request.last_name}.{format.lower()}"}
+            )
+        
+    except Exception as e:
+        logger.error(f"Error exporting signature: {e}")
+        raise HTTPException(status_code=500, detail=f"Failed to export signature: {str(e)}")
+
+async def create_signature_svg(text: str, style: str, color: str = "#000000", size: str = "medium"):
+    """Create SVG signature"""
+    try:
+        # Size configurations
+        size_config = {
+            "small": {"width": 500, "height": 180, "font_size": 36},
+            "medium": {"width": 700, "height": 220, "font_size": 52}, 
+            "large": {"width": 900, "height": 280, "font_size": 68}
+        }
+        
+        config = size_config.get(size, size_config["medium"])
+        
+        # Create SVG content based on style
+        if style == "elegant_cursive":
+            svg_content = f"""
+            <svg width="{config['width']}" height="{config['height']}" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <style>
+                        .signature-text {{ 
+                            font-family: cursive; 
+                            font-size: {config['font_size']}px; 
+                            font-style: italic;
+                            fill: {color};
+                        }}
+                    </style>
+                </defs>
+                <text x="{config['width']//2}" y="{config['height']//2}" text-anchor="middle" 
+                      dominant-baseline="central" class="signature-text">{text}</text>
+                <line x1="{config['width']//2 - 100}" y1="{config['height']//2 + 30}" 
+                      x2="{config['width']//2 + 100}" y2="{config['height']//2 + 30}" 
+                      stroke="{color}" stroke-width="2"/>
+            </svg>
+            """
+        elif style == "modern_minimalist":
+            svg_content = f"""
+            <svg width="{config['width']}" height="{config['height']}" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <style>
+                        .signature-text {{ 
+                            font-family: sans-serif; 
+                            font-size: {config['font_size']}px; 
+                            font-weight: 300;
+                            letter-spacing: 2px;
+                            fill: {color};
+                            text-transform: uppercase;
+                        }}
+                    </style>
+                </defs>
+                <text x="{config['width']//2}" y="{config['height']//2}" text-anchor="middle" 
+                      dominant-baseline="central" class="signature-text">{text}</text>
+                <line x1="{config['width']//2 - 80}" y1="{config['height']//2 - 20}" 
+                      x2="{config['width']//2 + 80}" y2="{config['height']//2 - 20}" 
+                      stroke="{color}" stroke-width="1"/>
+                <line x1="{config['width']//2 - 80}" y1="{config['height']//2 + 25}" 
+                      x2="{config['width']//2 + 80}" y2="{config['height']//2 + 25}" 
+                      stroke="{color}" stroke-width="3"/>
+            </svg>
+            """
+        elif style == "classic_calligraphy":
+            svg_content = f"""
+            <svg width="{config['width']}" height="{config['height']}" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <style>
+                        .signature-text {{ 
+                            font-family: serif; 
+                            font-size: {config['font_size']}px; 
+                            font-style: italic;
+                            fill: {color};
+                        }}
+                    </style>
+                </defs>
+                <rect x="{config['width']//2 - 120}" y="{config['height']//2 - 40}" 
+                      width="240" height="80" fill="none" stroke="{color}" stroke-width="2"/>
+                <text x="{config['width']//2}" y="{config['height']//2}" text-anchor="middle" 
+                      dominant-baseline="central" class="signature-text">{text}</text>
+            </svg>
+            """
+        else:  # handwritten
+            svg_content = f"""
+            <svg width="{config['width']}" height="{config['height']}" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <style>
+                        .signature-text {{ 
+                            font-family: serif; 
+                            font-size: {config['font_size']}px; 
+                            font-style: italic;
+                            fill: {color};
+                        }}
+                    </style>
+                </defs>
+                <text x="{config['width']//2}" y="{config['height']//2}" text-anchor="middle" 
+                      dominant-baseline="central" class="signature-text">{text}</text>
+                <path d="M {config['width']//2 - 100} {config['height']//2 + 28} Q {config['width']//2} {config['height']//2 + 32} {config['width']//2 + 100} {config['height']//2 + 28}" 
+                      stroke="{color}" fill="none" stroke-width="1"/>
+            </svg>
+            """
+        
+        return svg_content
+        
+    except Exception as e:
+        logger.error(f"Error creating SVG signature: {e}")
+        raise
+
 async def create_signature_image(text: str, style: str, color: str = "#000000", size: str = "medium"):
     """Create signature image using PIL"""
     try:
