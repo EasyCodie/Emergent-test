@@ -113,39 +113,34 @@ function App() {
     }
   };
 
-  const downloadSignature = (format) => {
+  const downloadSignature = async (format) => {
     if (!signatureData) return;
 
     try {
+      const response = await axios.post(`${BACKEND_URL}/api/export-signature/${format}`, {
+        first_name: formData.firstName,
+        last_name: formData.lastName,
+        custom_text: formData.customText,
+        style: formData.style,
+        color: formData.color,
+        size: formData.size
+      }, {
+        responseType: 'blob'
+      });
+
+      // Create blob URL and download
+      const blob = new Blob([response.data], { 
+        type: format === 'svg' ? 'image/svg+xml' : `image/${format}` 
+      });
+      const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
-      let downloadData;
-      let filename;
-
-      switch (format) {
-        case 'png':
-          downloadData = signatureData.preview_url;
-          filename = `signature_${formData.firstName}_${formData.lastName}.png`;
-          break;
-        case 'jpeg':
-          // Convert PNG to JPEG (simplified)
-          downloadData = signatureData.preview_url;
-          filename = `signature_${formData.firstName}_${formData.lastName}.jpeg`;
-          break;
-        case 'svg':
-          // For now, use PNG - can be enhanced later
-          downloadData = signatureData.preview_url;
-          filename = `signature_${formData.firstName}_${formData.lastName}.svg`;
-          break;
-        default:
-          downloadData = signatureData.preview_url;
-          filename = `signature_${formData.firstName}_${formData.lastName}.png`;
-      }
-
-      link.href = downloadData;
-      link.download = filename;
+      link.href = url;
+      link.download = `signature_${formData.firstName}_${formData.lastName}.${format}`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      
     } catch (err) {
       console.error('Error downloading signature:', err);
       setError('Failed to download signature');
