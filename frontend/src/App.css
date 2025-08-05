@@ -1,0 +1,130 @@
+/* Component-specific styles */
+.signature-canvas {
+  border: 2px solid #d6d0c4;
+  border-radius: 8px;
+  background: white;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06);
+}
+
+.style-selector {
+  @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6;
+}
+
+.style-card {
+  @apply literary-card p-4 cursor-pointer transition-all duration-300 hover:shadow-lg;
+}
+
+.style-card.selected {
+  @apply ring-2 ring-literary-600 bg-literary-50;
+}
+
+.signature-preview-image {
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.export-buttons {
+  @apply flex flex-wrap gap-3 justify-center mt-6;
+}
+
+.export-button {
+  @apply bg-parchment-600 hover:bg-parchment-700 text-white font-medium py-2 px-4 rounded-md transition-colors duration-200;
+}
+
+.form-section {
+  @apply mb-8 p-6 literary-card;
+}
+
+.literary-header {
+  @apply text-center mb-12;
+}
+
+.literary-title {
+  @apply font-serif text-4xl md:text-5xl font-bold text-literary-800 mb-4;
+}
+
+.literary-subtitle {
+  @apply font-book text-lg text-literary-600 italic max-w-2xl mx-auto;
+}
+
+/* Signature style previews */
+.elegant-cursive-preview {
+  font-family: 'Dancing Script', cursive;
+  font-weight: 600;
+  transform: rotate(-2deg);
+  font-size: 1.5rem;
+}
+
+.modern-minimalist-preview {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 300;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-size: 1.2rem;
+}
+
+.classic-calligraphy-preview {
+  font-family: 'Great Vibes', cursive;
+  font-size: 2rem;
+  transform: rotate(-1deg);
+}
+
+.handwritten-preview {
+  font-family: 'Crimson Text', serif;
+  font-style: italic;
+  font-size: 1.4rem;
+  transform: rotate(1deg);
+}
+
+/* Color picker styles */
+.color-picker-grid {
+  @apply grid grid-cols-6 gap-2 mt-3;
+}
+
+.color-option {
+  @apply w-8 h-8 rounded-full cursor-pointer border-2 border-gray-300 hover:scale-110 transition-transform;
+}
+
+.color-option.selected {
+  @apply ring-2 ring-offset-2 ring-literary-600;
+}
+
+/* Size selector */
+.size-selector {
+  @apply flex gap-3 mt-3;
+}
+
+.size-option {
+  @apply py-2 px-4 border border-literary-300 rounded-md cursor-pointer transition-all;
+}
+
+.size-option.selected {
+  @apply bg-literary-700 text-white border-literary-700;
+}
+
+/* Loading animation */
+.loading-dots {
+  @apply inline-flex space-x-1;
+}
+
+.loading-dots span {
+  @apply w-2 h-2 bg-literary-600 rounded-full animate-pulse;
+  animation-delay: calc(var(--delay) * 0.2s);
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+  .literary-title {
+    @apply text-3xl;
+  }
+  
+  .style-selector {
+    @apply grid-cols-1;
+  }
+  
+  .export-buttons {
+    @apply flex-col gap-2;
+  }
+}
